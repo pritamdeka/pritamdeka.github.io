@@ -6,7 +6,8 @@ Pipeline:
    releases, arXiv research, and a small community-signal sample.
 2. Give the model source dossiers rather than bare titles.
 3. Validate drafts for depth, structure, dates, and source integrity.
-4. Try Gemini, then Groq open models, then a deterministic briefing.
+4. Try Google-hosted models (open Gemma 4 first, then Gemini), then Groq open
+   models, then a deterministic briefing.
 """
 import json
 import math
@@ -22,16 +23,19 @@ from datetime import datetime, timezone
 from difflib import SequenceMatcher
 from pathlib import Path
 
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
-GEMINI_URL = (
-    "https://generativelanguage.googleapis.com/v1beta/models/"
-    f"{GEMINI_MODEL}:generateContent"
+# Models served by the Gemini API (same GEMINI_API_KEY), tried in order.
+# Open Gemma 4 has its own quota, separate from the Gemini models.
+# Override with a comma-separated GEMINI_MODELS repo variable.
+DEFAULT_GOOGLE_MODELS = (
+    "gemma-4-26b-a4b-it",
+    "gemini-3.8-flash",
 )
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+# Groq shut down its Llama 3.x models on 2026-08-16; gpt-oss is its current production line
 DEFAULT_GROQ_MODELS = (
-    "llama-3.3-70b-versatile",
+    "openai/gpt-oss-120b",
     "openai/gpt-oss-20b",
-    "llama-3.1-8b-instant",
 )
 ARXIV_CATEGORIES = ("cs.CL", "cs.AI", "cs.LG", "cs.CV")
 OFFICIAL_FEEDS = (
@@ -412,17 +416,31 @@ def fetch_arxiv_papers(limit=10):
         return []
 
 
-def call_gemini(prompt):
+def google_models():
+    configured = os.environ.get("GEMINI_MODELS", "")
+    models = tuple(model.strip() for model in configured.split(",") if model.strip())
+    return models or DEFAULT_GOOGLE_MODELS
+
+
+def strip_reasoning(text):
+    """Drop any reasoning an open model emits before its answer."""
+    text = re.sub(r"(?is)<think>.*?</think>", "", text)
+    text = re.sub(r"(?is)<\|channel\|?>.*?<\|?channel\|>", "", text)
+    return text.strip()
+
+
+def call_gemini(prompt, model):
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         raise RuntimeError("GEMINI_API_KEY not set")
     payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.55, "maxOutputTokens": 4096},
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        # Headroom for models that reason before writing the ~1,200-word briefing
+        "generationConfig": {"temperature": 0.55, "maxOutputTokens": 8192},
     }
     raw = http_request(
-        GEMINI_URL,
-        timeout=75,
+        GEMINI_URL.format(model=model),
+        timeout=120,
         data=json.dumps(payload).encode("utf-8"),
         headers={"Content-Type": "application/json", "x-goog-api-key": key},
         attempts=2,
@@ -430,7 +448,7 @@ def call_gemini(prompt):
     data = json.loads(raw.decode("utf-8"))
     try:
         parts = data["candidates"][0]["content"]["parts"]
-        text = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
+        text = strip_reasoning("".join(p.get("text", "") for p in parts if not p.get("thought")))
         if not text:
             raise KeyError("text")
         return text
@@ -852,40 +870,41 @@ def log_rejection(provider, model, draft, issues):
 
 def generate_validated_draft(prompt, date_str, urls, community_urls=None):
     attempts = []
-    try:
-        draft = sanitize_markdown(call_gemini(prompt))
-        issues = validate_draft(draft, date_str, urls, community_urls)
-        attempts.append(("gemini", GEMINI_MODEL, issues))
-        if not issues:
-            return draft, "gemini", GEMINI_MODEL
-        log_rejection("gemini", GEMINI_MODEL, draft, issues)
-        revised = sanitize_markdown(call_gemini(revision_prompt(prompt, draft, issues)))
-        revised_issues = validate_draft(revised, date_str, urls, community_urls)
-        attempts.append(("gemini-revision", GEMINI_MODEL, revised_issues))
-        if not revised_issues:
-            return revised, "gemini", GEMINI_MODEL
-        log_rejection("gemini-revision", GEMINI_MODEL, revised, revised_issues)
+    for model in google_models():
+        try:
+            draft = sanitize_markdown(call_gemini(prompt, model))
+            issues = validate_draft(draft, date_str, urls, community_urls)
+            attempts.append(("gemini", model, issues))
+            if not issues:
+                return draft, "gemini", model
+            log_rejection("gemini", model, draft, issues)
+            revised = sanitize_markdown(call_gemini(revision_prompt(prompt, draft, issues), model))
+            revised_issues = validate_draft(revised, date_str, urls, community_urls)
+            attempts.append(("gemini-revision", model, revised_issues))
+            if not revised_issues:
+                return revised, "gemini", model
+            log_rejection("gemini-revision", model, revised, revised_issues)
 
-        # One last Gemini attempt with an explicitly formatted skeleton to copy.
-        skeleton_prompt = (
-            prompt
-            + "\n\nCRITICAL FORMAT REMINDERS (previous attempts failed these):\n"
-            + "\n".join(f"- FIX: {issue}" for issue in revised_issues[:5])
-            + "\nUse exactly these section headings, lowercase as shown: "
-            "'## The signal', '## Deep dive', '## Research radar', "
-            "'## Practical implications', '## What to watch'.\n"
-            "The line immediately after the H1 must be a single-line italic standfirst "
-            "wrapped in underscores like _this_.\n"
-            "Return only the Markdown."
-        )
-        retry = sanitize_markdown(call_gemini(skeleton_prompt))
-        retry_issues = validate_draft(retry, date_str, urls, community_urls)
-        attempts.append(("gemini-skeleton-retry", GEMINI_MODEL, retry_issues))
-        if not retry_issues:
-            return retry, "gemini", GEMINI_MODEL
-        log_rejection("gemini-skeleton-retry", GEMINI_MODEL, retry, retry_issues)
-    except Exception as error:
-        print(f"Gemini unavailable ({type(error).__name__}: {error})")
+            # One last attempt with an explicitly formatted skeleton to copy.
+            skeleton_prompt = (
+                prompt
+                + "\n\nCRITICAL FORMAT REMINDERS (previous attempts failed these):\n"
+                + "\n".join(f"- FIX: {issue}" for issue in revised_issues[:5])
+                + "\nUse exactly these section headings, lowercase as shown: "
+                "'## The signal', '## Deep dive', '## Research radar', "
+                "'## Practical implications', '## What to watch'.\n"
+                "The line immediately after the H1 must be a single-line italic standfirst "
+                "wrapped in underscores like _this_.\n"
+                "Return only the Markdown."
+            )
+            retry = sanitize_markdown(call_gemini(skeleton_prompt, model))
+            retry_issues = validate_draft(retry, date_str, urls, community_urls)
+            attempts.append(("gemini-skeleton-retry", model, retry_issues))
+            if not retry_issues:
+                return retry, "gemini", model
+            log_rejection("gemini-skeleton-retry", model, retry, retry_issues)
+        except Exception as error:
+            print(f"Google model {model} unavailable ({type(error).__name__}: {error})")
 
     try:
         draft, model = call_groq(prompt)

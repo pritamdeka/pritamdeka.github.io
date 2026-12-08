@@ -1139,7 +1139,7 @@ function fetchWithTimeout(url, ms, options) {
         <i class="fas fa-robot"></i>
         <div>
           <h3>Ask AI about Pritam</h3>
-          <span>Powered by Gemini</span>
+          <span>Powered by Gemma 4 (open model)</span>
         </div>
       </div>
       <button class="chat-close" aria-label="Close chat"><i class="fas fa-times"></i></button>

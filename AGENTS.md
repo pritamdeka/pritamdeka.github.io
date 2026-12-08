@@ -70,8 +70,10 @@ Static personal academic website deployed via GitHub Pages (user site
 - `scripts/generate_blog.py` + `.github/workflows/weekly-blog.yml`
   (cron `0 9 * * 1` = 09:00 UTC every Monday, plus `workflow_dispatch`).
 - Fetches real signals: top Hacker News AI stories + recent arXiv cs.CL
-  papers, then asks Google Gemini (`gemini-2.5-flash`) to synthesize a
-  weekly digest. Needs `GEMINI_API_KEY` repo secret.
+  papers, then asks a model to synthesize a weekly digest: open Gemma 4
+  (`gemma-4-26b-a4b-it`) via the Gemini API first, then `gemini-3.8-flash`
+  (override with a `GEMINI_MODELS` repo variable), then Groq `gpt-oss`
+  (`GROQ_MODELS`), then a deterministic template. Needs `GEMINI_API_KEY`.
 - Writes a dated markdown file to `blog/` and updates `blog/index.json`
   manifest (kept to last 52 weeks). `blog.html` fetches the manifest and
   renders posts client-side with marked.js.

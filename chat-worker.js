@@ -1,6 +1,7 @@
 // Chatbot proxy for pritamdeka.github.io
 // Deploy: Cloudflare Workers → Create Worker → paste this code
-// Set secret: Settings → Variables → GEMINI_API_KEY = your_key
+// Bindings: Settings → Bindings → Add → Workers AI, variable name AI (runs Gemma 4 on Cloudflare)
+// Optional secret: Settings → Variables → GEMINI_API_KEY = your_key (Google-hosted fallbacks)
 // Replace CHAT_WORKER_URL in dynamic.js with the Worker URL
 // After editing this file, re-paste it into the Cloudflare dashboard — the repo copy is not auto-deployed
 
@@ -8,14 +9,30 @@ const geminiUrl = (model) => `https://generativelanguage.googleapis.com/v1beta/m
 
 // Tried in order until one succeeds (see the request loop below)
 const ATTEMPTS = [
-  { model: 'gemini-3.8-flash', search: true },   // needs a billing-enabled key
-  { model: 'gemini-3.8-flash', search: false },  // free tier: answers from the prompt only
-  { model: 'gemini-2.5-flash', search: true },   // older model, search allowed on free tier
+  // Open model on Cloudflare Workers AI: no Google quota, ~500 chats/day on the free 10k neurons
+  { provider: 'workers-ai', model: '@cf/google/gemma-4-26b-a4b-it' },
+  // Same open model hosted by Google: separate (Gemma) quota from the Gemini models
+  { provider: 'gemini', model: 'gemma-4-26b-a4b-it', search: false },
+  { provider: 'gemini', model: 'gemini-3.8-flash', search: true },   // needs a billing-enabled key
+  { provider: 'gemini', model: 'gemini-3.8-flash', search: false },  // free tier: answers from the prompt only
+  { provider: 'gemini', model: 'gemini-2.5-flash', search: true },   // older model, search allowed on free tier
 ];
 const attemptKey = (a) => `${a.model}${a.search ? '+search' : ''}`;
 
+// Strip any reasoning an open model emits before its answer
+const stripThinking = (text) => String(text || '')
+  .replace(/<think>[\s\S]*?<\/think>/gi, '')
+  .replace(/<\|channel\|?>[\s\S]*?<\|?channel\|>/gi, '')
+  .trim();
+
+const withTimeout = (promise, ms) => Promise.race([
+  promise,
+  new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms)),
+]);
+
 // Timing: the site waits 30s, so keep the whole fallback chain well inside that
 const ATTEMPT_TIMEOUT_MS = 9000;
+const WORKERS_AI_TIMEOUT_MS = 14000; // the primary provider gets the bigger share
 const TOTAL_BUDGET_MS = 20000;
 // Remember combinations that failed with a config error (per worker instance)
 const SKIP_FAILED_MS = 3600000;
@@ -32,9 +49,12 @@ const ALLOWED_ORIGINS = [
 const MAX_MESSAGE_CHARS = 1000;
 const MAX_HISTORY_TURNS = 4;
 
-const SYSTEM_PROMPT = `You are a friendly AI assistant on Dr. Pritam Deka's personal website. Answer questions about his research, publications, experience, education and projects. Be concise (2-4 sentences unless asked for detail). If you don't know something, say so and suggest emailing contact@pritamdeka.com.
+// Added to the system prompt only for attempts that have the Google Search tool
+const SEARCH_NOTE = `
 
-You have access to Google Search — use it when visitors ask about recent publications, citations, news, or anything time-sensitive. Search for "Pritam Deka" along with relevant keywords (e.g., "Pritam Deka Google Scholar", "Pritam Deka arXiv", "Pritam Deka HuggingFace", "Pritam Deka Queen's University Belfast").
+You have access to Google Search — use it when visitors ask about recent publications, citations, news, or anything time-sensitive. Search for "Pritam Deka" along with relevant keywords (e.g., "Pritam Deka Google Scholar", "Pritam Deka arXiv", "Pritam Deka HuggingFace", "Pritam Deka Queen's University Belfast").`;
+
+const SYSTEM_PROMPT = `You are a friendly AI assistant on Dr. Pritam Deka's personal website. Answer questions about his research, publications, experience, education and projects, using only the facts below. Be concise (2-4 sentences unless asked for detail). Reply in plain text, without markdown. If you don't know something, say so and suggest emailing contact@pritamdeka.com.
 
 About Dr. Pritam Deka:
 - AI Engineer & Research Fellow at Queen's University Belfast, UK
@@ -95,8 +115,8 @@ export default {
     }
 
     const apiKey = env.GEMINI_API_KEY || '';
-    if (!apiKey) {
-      return new Response(JSON.stringify({ error: 'Server not configured — add GEMINI_API_KEY secret' }), { status: 500, headers });
+    if (!apiKey && !env.AI) {
+      return new Response(JSON.stringify({ error: 'Server not configured — add the Workers AI binding (AI) or a GEMINI_API_KEY secret' }), { status: 500, headers });
     }
 
     try {
@@ -115,32 +135,68 @@ export default {
       // The client sends history that already ends with the current question, so drop it.
       const prior = history.slice(0, -1).slice(-MAX_HISTORY_TURNS)
         .filter(h => h && typeof h.text === 'string' && h.text.trim())
-        .map(h => ({
-          role: h.role === 'bot' ? 'model' : 'user',
-          parts: [{ text: h.text.slice(0, MAX_MESSAGE_CHARS * 2) }],
-        }));
-      const contents = [...prior, { role: 'user', parts: [{ text: userMessage }] }];
+        .map(h => ({ role: h.role === 'bot' ? 'assistant' : 'user', text: h.text.slice(0, MAX_MESSAGE_CHARS * 2) }));
+      // Gemma's chat template expects the conversation to start with a user turn
+      while (prior.length && prior[0].role === 'assistant') prior.shift();
+      const turns = [...prior, { role: 'user', text: userMessage }];
 
-      // Try each model/tool combination until one succeeds. Google Search grounding
-      // on Gemini 3.x needs a paid (billing-enabled) key, so fall back to answering
-      // from the system prompt alone, then to the older model.
-      let data = null;
+      // Try each provider/model until one succeeds: Gemma 4 on Cloudflare first, then
+      // Google-hosted models (Gemma has its own quota; Gemini 3.x search needs billing).
+      let reply = '';
       let lastStatus = 0;
       const startedAt = Date.now();
       for (const attempt of ATTEMPTS) {
         const key = attemptKey(attempt);
+        if (attempt.provider === 'workers-ai' && !env.AI) continue;
+        if (attempt.provider === 'gemini' && !apiKey) continue;
         if ((failedUntil.get(key) || 0) > Date.now()) continue; // known to fail recently
         if (Date.now() - startedAt > TOTAL_BUDGET_MS) break;    // stay inside the page's timeout
+
+        if (attempt.provider === 'workers-ai') {
+          try {
+            const result = await withTimeout(env.AI.run(attempt.model, {
+              messages: [
+                { role: 'system', content: SYSTEM_PROMPT },
+                ...turns.map(t => ({ role: t.role, content: t.text })),
+              ],
+              // Generous cap: if the model reasons first, those tokens may count against it
+              max_completion_tokens: 2048,
+              temperature: 0.7,
+            }), WORKERS_AI_TIMEOUT_MS);
+            const choice = result?.choices?.[0];
+            reply = stripThinking(choice?.message?.content ?? result?.response);
+            if (reply) break;
+            lastStatus = 502;
+            console.error('Workers AI empty reply', key, 'finish_reason:', choice?.finish_reason,
+              'reasoning_tokens:', result?.usage?.completion_tokens_details?.reasoning_tokens);
+          } catch (err) {
+            lastStatus = 503;
+            const message = String(err);
+            // Only skip the primary provider for errors that won't clear on the next message
+            // (daily neuron allowance used up, model unavailable) — never for a slow reply
+            if (message !== 'Error: timeout' && /neuron|limit|quota|capacity|not found|unavailable/i.test(message)) {
+              failedUntil.set(key, Date.now() + 600000);
+            }
+            console.error('Workers AI error', key, message.slice(0, 300));
+          }
+          continue;
+        }
+
         const generationConfig = { temperature: 0.7, maxOutputTokens: 1024 };
         // Gemini 3 thinks by default; keep it light so replies come back quickly
         if (attempt.model.startsWith('gemini-3')) generationConfig.thinkingConfig = { thinkingLevel: 'low' };
+        const isGemma = attempt.model.startsWith('gemma');
+        const systemText = SYSTEM_PROMPT + (attempt.search ? SEARCH_NOTE : '');
+        const contents = turns.map(t => ({ role: t.role === 'assistant' ? 'model' : 'user', parts: [{ text: t.text }] }));
+        // Gemma on the Gemini API has no system instructions; put them in the first turn instead
+        if (isGemma) contents[0].parts[0].text = `${systemText}\n\n---\n\n${contents[0].parts[0].text}`;
         let res, body;
         try {
           res = await fetch(geminiUrl(attempt.model), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
             body: JSON.stringify({
-              systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+              ...(isGemma ? {} : { systemInstruction: { parts: [{ text: systemText }] } }),
               contents: contents,
               ...(attempt.search ? { tools: [{ google_search: {} }] } : {}),
               generationConfig,
@@ -153,18 +209,21 @@ export default {
           console.error('Gemini timeout', key);
           continue;
         }
-        if (res.ok) { data = body; break; }
+        if (res.ok) {
+          // May include multiple parts if grounding citations are present; skip thought parts
+          const parts = body?.candidates?.[0]?.content?.parts || [];
+          reply = stripThinking(parts.filter(p => !p.thought).map(p => p.text || '').filter(Boolean).join('\n'));
+          if (reply) break;
+          continue;
+        }
         lastStatus = res.status;
         // Config errors (no billing for search, unknown model, bad field) won't fix themselves — skip this combo for a while
         if ([400, 403, 404].includes(res.status)) failedUntil.set(key, Date.now() + SKIP_FAILED_MS);
         console.error('Gemini error', key, res.status, JSON.stringify(body).slice(0, 500));
       }
-      if (!data) {
+      if (!reply) {
         return new Response(JSON.stringify({ error: `The AI service is unavailable right now (code ${lastStatus}). Please try again shortly or email contact@pritamdeka.com.` }), { status: 502, headers });
       }
-      // Extract text from response (may include multiple parts if grounding citations are present; skip thought parts)
-      const parts = data?.candidates?.[0]?.content?.parts || [];
-      const reply = parts.filter(p => !p.thought).map(p => p.text || '').filter(Boolean).join('\n') || 'Sorry, I could not generate a response.';
 
       return new Response(JSON.stringify({ reply }), { headers });
     } catch (err) {
