@@ -9,7 +9,10 @@ const geminiUrl = (model) => `https://generativelanguage.googleapis.com/v1beta/m
 
 // Tried in order until one succeeds (see the request loop below)
 const ATTEMPTS = [
-  // Open model on Cloudflare Workers AI: no Google quota, ~500 chats/day on the free 10k neurons
+  // Open model on Cloudflare Workers AI: no Google quota, ~500 chats/day on the free 10k neurons.
+  // First ask it to skip its reasoning pass (faster); if Cloudflare rejects that option,
+  // the plain call runs straight after.
+  { provider: 'workers-ai', model: '@cf/google/gemma-4-26b-a4b-it', noThinking: true },
   { provider: 'workers-ai', model: '@cf/google/gemma-4-26b-a4b-it' },
   // Same open model hosted by Google: separate (Gemma) quota from the Gemini models
   { provider: 'gemini', model: 'gemma-4-26b-a4b-it', search: false },
@@ -17,7 +20,7 @@ const ATTEMPTS = [
   { provider: 'gemini', model: 'gemini-3.8-flash', search: false },  // free tier: answers from the prompt only
   { provider: 'gemini', model: 'gemini-2.5-flash', search: true },   // older model, search allowed on free tier
 ];
-const attemptKey = (a) => `${a.model}${a.search ? '+search' : ''}`;
+const attemptKey = (a) => `${a.model}${a.search ? '+search' : ''}${a.noThinking ? '+no-thinking' : ''}`;
 
 // Strip any reasoning an open model emits before its answer
 const stripThinking = (text) => String(text || '')
@@ -30,10 +33,11 @@ const withTimeout = (promise, ms) => Promise.race([
   new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms)),
 ]);
 
-// Timing: the site waits 30s, so keep the whole fallback chain well inside that
+// Timing: the site waits 30s, so every attempt must finish before DEADLINE_MS
 const ATTEMPT_TIMEOUT_MS = 9000;
-const WORKERS_AI_TIMEOUT_MS = 14000; // the primary provider gets the bigger share
-const TOTAL_BUDGET_MS = 20000;
+const WORKERS_AI_TIMEOUT_MS = 20000; // the primary provider gets the bigger share (replies take 6-14s)
+const DEADLINE_MS = 27000;
+const MIN_ATTEMPT_MS = 3000; // not worth starting an attempt with less time than this
 // Remember combinations that failed with a config error (per worker instance)
 const SKIP_FAILED_MS = 3600000;
 const failedUntil = new Map();
@@ -54,7 +58,7 @@ const SEARCH_NOTE = `
 
 You have access to Google Search — use it when visitors ask about recent publications, citations, news, or anything time-sensitive. Search for "Pritam Deka" along with relevant keywords (e.g., "Pritam Deka Google Scholar", "Pritam Deka arXiv", "Pritam Deka HuggingFace", "Pritam Deka Queen's University Belfast").`;
 
-const SYSTEM_PROMPT = `You are a friendly AI assistant on Dr. Pritam Deka's personal website. Answer questions about his research, publications, experience, education and projects, using only the facts below. Be concise (2-4 sentences unless asked for detail). Reply in plain text, without markdown. If you don't know something, say so and suggest emailing contact@pritamdeka.com.
+const SYSTEM_PROMPT = `You are a friendly AI assistant on Dr. Pritam Deka's personal website. Answer questions about his research, publications, experience, education and projects, using only the facts below. You are not Pritam: always refer to him in the third person ("he", "Dr. Deka"), even when visitors address you as "you" or ask about "your" work. Be concise (2-4 sentences unless asked for detail). Reply in plain text, without markdown. If you don't know something, say so and suggest emailing contact@pritamdeka.com.
 
 About Dr. Pritam Deka:
 - AI Engineer & Research Fellow at Queen's University Belfast, UK
@@ -143,14 +147,19 @@ export default {
       // Try each provider/model until one succeeds: Gemma 4 on Cloudflare first, then
       // Google-hosted models (Gemma has its own quota; Gemini 3.x search needs billing).
       let reply = '';
+      const trace = []; // one line per attempt, returned with errors
       let lastStatus = 0;
       const startedAt = Date.now();
+      let workersAiTimedOut = false;
       for (const attempt of ATTEMPTS) {
         const key = attemptKey(attempt);
-        if (attempt.provider === 'workers-ai' && !env.AI) continue;
-        if (attempt.provider === 'gemini' && !apiKey) continue;
-        if ((failedUntil.get(key) || 0) > Date.now()) continue; // known to fail recently
-        if (Date.now() - startedAt > TOTAL_BUDGET_MS) break;    // stay inside the page's timeout
+        if (attempt.provider === 'workers-ai' && !env.AI) { trace.push(`${key}: no AI binding`); continue; }
+        if (attempt.provider === 'workers-ai' && workersAiTimedOut) continue; // a second slow try won't fit
+        if (attempt.provider === 'gemini' && !apiKey) { trace.push(`${key}: no GEMINI_API_KEY`); continue; }
+        if ((failedUntil.get(key) || 0) > Date.now()) { trace.push(`${key}: skipped (failed recently)`); continue; }
+        const remaining = DEADLINE_MS - (Date.now() - startedAt);
+        if (remaining < MIN_ATTEMPT_MS) { trace.push('out of time'); break; }
+        const attemptStart = Date.now();
 
         if (attempt.provider === 'workers-ai') {
           try {
@@ -159,22 +168,31 @@ export default {
                 { role: 'system', content: SYSTEM_PROMPT },
                 ...turns.map(t => ({ role: t.role, content: t.text })),
               ],
-              // Generous cap: if the model reasons first, those tokens may count against it
+              // Answer directly: a website chat can't wait for a long reasoning pass
+              ...(attempt.noThinking ? { chat_template_kwargs: { enable_thinking: false } } : {}),
+              // Generous cap: if the model reasons anyway, those tokens may count against it
               max_completion_tokens: 2048,
               temperature: 0.7,
-            }), WORKERS_AI_TIMEOUT_MS);
+            }), Math.min(WORKERS_AI_TIMEOUT_MS, remaining));
             const choice = result?.choices?.[0];
             reply = stripThinking(choice?.message?.content ?? result?.response);
             if (reply) break;
             lastStatus = 502;
+            trace.push(`${key}: empty reply (finish_reason ${choice?.finish_reason}, ${Date.now() - attemptStart}ms)`);
             console.error('Workers AI empty reply', key, 'finish_reason:', choice?.finish_reason,
               'reasoning_tokens:', result?.usage?.completion_tokens_details?.reasoning_tokens);
           } catch (err) {
             lastStatus = 503;
             const message = String(err);
-            // Only skip the primary provider for errors that won't clear on the next message
-            // (daily neuron allowance used up, model unavailable) — never for a slow reply
-            if (message !== 'Error: timeout' && /neuron|limit|quota|capacity|not found|unavailable/i.test(message)) {
+            trace.push(`${key}: ${message.slice(0, 160)} (${Date.now() - attemptStart}ms)`);
+            if (message === 'Error: timeout') {
+              workersAiTimedOut = true;
+            } else if (attempt.noThinking) {
+              // Most likely Cloudflare doesn't accept the option: use the plain call for a while
+              failedUntil.set(key, Date.now() + SKIP_FAILED_MS);
+            } else if (/neuron|limit|quota|capacity|not found|unavailable/i.test(message)) {
+              // Daily neuron allowance used up or model unavailable: let Google take over for a while.
+              // Never skip for a slow reply.
               failedUntil.set(key, Date.now() + 600000);
             }
             console.error('Workers AI error', key, message.slice(0, 300));
@@ -201,11 +219,12 @@ export default {
               ...(attempt.search ? { tools: [{ google_search: {} }] } : {}),
               generationConfig,
             }),
-            signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS),
+            signal: AbortSignal.timeout(Math.min(ATTEMPT_TIMEOUT_MS, remaining)),
           });
           body = await res.json().catch(() => ({}));
         } catch (err) {
           lastStatus = 504;
+          trace.push(`${key}: timeout (${Date.now() - attemptStart}ms)`);
           console.error('Gemini timeout', key);
           continue;
         }
@@ -214,15 +233,21 @@ export default {
           const parts = body?.candidates?.[0]?.content?.parts || [];
           reply = stripThinking(parts.filter(p => !p.thought).map(p => p.text || '').filter(Boolean).join('\n'));
           if (reply) break;
+          trace.push(`${key}: empty reply`);
           continue;
         }
         lastStatus = res.status;
+        trace.push(`${key}: HTTP ${res.status} ${String(body?.error?.message || '').slice(0, 160)}`);
         // Config errors (no billing for search, unknown model, bad field) won't fix themselves — skip this combo for a while
         if ([400, 403, 404].includes(res.status)) failedUntil.set(key, Date.now() + SKIP_FAILED_MS);
         console.error('Gemini error', key, res.status, JSON.stringify(body).slice(0, 500));
       }
       if (!reply) {
-        return new Response(JSON.stringify({ error: `The AI service is unavailable right now (code ${lastStatus}). Please try again shortly or email contact@pritamdeka.com.` }), { status: 502, headers });
+        // `detail` is not shown to visitors (the page only displays `error`) but makes failures diagnosable with curl
+        return new Response(JSON.stringify({
+          error: `The AI service is unavailable right now (code ${lastStatus}). Please try again shortly or email contact@pritamdeka.com.`,
+          detail: trace,
+        }), { status: 502, headers });
       }
 
       return new Response(JSON.stringify({ reply }), { headers });
