@@ -4,8 +4,17 @@
   <link href="https://pritamdeka.com/" rel="alternate" type="text/html"/>
   <link href="https://pritamdeka.com/feed.xml" rel="self" type="application/atom+xml"/>
   <id>urn:uuid:pritamdeka-https://pritamdeka.com</id>
-  <updated>2026-12-07T09:00:00Z</updated>
+  <updated>2026-12-15T09:00:00Z</updated>
   <author><name>Dr. Pritam Deka</name></author>
+  <entry>
+    <id>urn:pritamdeka:blog:2026-12-15</id>
+    <title>Why Agentic Skill Attribution via Matters for Reliable AI Systems</title>
+    <link href="https://pritamdeka.com/blog/2026-12-15-why-agentic-skill-attribution-via-matters-for-reliable-ai-systems"/>
+    <updated>2026-12-15T09:00:00Z</updated>
+    <published>2026-12-15T09:00:00Z</published>
+    <summary>The notable work this week moves effort from architecture toward infrastructure — guardrails, memory contracts, serving efficiency, and the measurement practices that decide whether a technique survives contact with prod...</summary>
+    <author><name>Dr. Pritam Deka (AI digest)</name></author>
+  </entry>
   <entry>
     <id>urn:pritamdeka:blog:2026-12-07</id>
     <title>Why Evidential Graph Reasoning LLM Matters for Reliable AI Systems</title>
