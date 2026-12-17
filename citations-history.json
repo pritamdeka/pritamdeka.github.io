@@ -1,10 +1,5 @@
 [
   {
-    "date": "2026-06-18",
-    "citations": 202,
-    "papers": 14
-  },
-  {
     "date": "2026-06-19",
     "citations": 202,
     "papers": 14
@@ -896,6 +891,11 @@
   },
   {
     "date": "2026-12-16",
+    "citations": 274,
+    "papers": 20
+  },
+  {
+    "date": "2026-12-17",
     "citations": 274,
     "papers": 20
   }
