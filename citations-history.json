@@ -1,15 +1,5 @@
 [
   {
-    "date": "2026-06-18",
-    "citations": 202,
-    "papers": 14
-  },
-  {
-    "date": "2026-06-19",
-    "citations": 202,
-    "papers": 14
-  },
-  {
     "date": "2026-06-20",
     "citations": 203,
     "papers": 14
@@ -852,6 +842,56 @@
   {
     "date": "2026-12-08",
     "citations": 272,
+    "papers": 20
+  },
+  {
+    "date": "2026-12-09",
+    "citations": 272,
+    "papers": 20
+  },
+  {
+    "date": "2026-12-10",
+    "citations": 272,
+    "papers": 20
+  },
+  {
+    "date": "2026-12-11",
+    "citations": 272,
+    "papers": 20
+  },
+  {
+    "date": "2026-12-12",
+    "citations": 274,
+    "papers": 20
+  },
+  {
+    "date": "2026-12-13",
+    "citations": 274,
+    "papers": 20
+  },
+  {
+    "date": "2026-12-14",
+    "citations": 274,
+    "papers": 20
+  },
+  {
+    "date": "2026-12-15",
+    "citations": 274,
+    "papers": 20
+  },
+  {
+    "date": "2026-12-16",
+    "citations": 274,
+    "papers": 20
+  },
+  {
+    "date": "2026-12-17",
+    "citations": 274,
+    "papers": 20
+  },
+  {
+    "date": "2026-12-18",
+    "citations": 274,
     "papers": 20
   }
 ]
