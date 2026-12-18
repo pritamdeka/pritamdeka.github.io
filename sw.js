@@ -1,5 +1,5 @@
 // Service Worker — network-first for ALL resources (always fresh, offline fallback)
-const CACHE = 'pd-site-v26';
+const CACHE = 'pd-site-v28';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

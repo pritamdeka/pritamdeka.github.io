@@ -176,6 +176,7 @@ const searchData = [
   { title: 'NLP', type: 'Skill', section: 'skills' },
   { title: 'LLM/VLM', type: 'Skill', section: 'skills' },
   { title: 'C++', type: 'Skill', section: 'skills' },
+  { title: 'AI Engineer, AICC', type: 'Experience', section: 'experience' },
   { title: 'Research Fellow', type: 'Experience', section: 'experience' },
   { title: 'Queen\'s University Belfast', type: 'Experience', section: 'experience' },
   { title: 'University of Southampton', type: 'Experience', section: 'experience' },
@@ -292,8 +293,16 @@ const journeyData = [
   {
     location: 'Belfast',
     country: 'UK 🇬🇧',
+    role: 'AI Engineer, AICC',
+    period: 'Nov 2026 – Present',
+    description: 'AI consultancy, research and hands-on delivery for SMEs at the AI Collaboration Centre (Queen\'s University Belfast).',
+    icon: 'fa-briefcase'
+  },
+  {
+    location: 'Belfast',
+    country: 'UK 🇬🇧',
     role: 'Research Fellow (AI)',
-    period: 'May 2024 – Present',
+    period: 'May 2024 – Nov 2026',
     description: 'Focusing on AI for corporate document understanding with LLMs and VLMs.',
     icon: 'fa-briefcase'
   },
@@ -402,7 +411,7 @@ if (heroTy) {
     'LLMs & Agentic AI',
     'Multimodal & Vision-Language AI',
     'Document Intelligence',
-    'AI Research Fellow, QUB'
+    'AI Engineer, AICC · QUB'
   ];
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduceMotion) {
