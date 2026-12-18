@@ -264,29 +264,6 @@ if (copyEmailBtn && emailText) {
   });
 }
 
-// ===== CV Download Counter =====
-const cvDownload = document.getElementById('cv-download');
-const downloadCount = document.getElementById('download-count');
-
-// Simple counter using localStorage (for demo - use backend for production)
-let downloads = localStorage.getItem('cvDownloads') || 0;
-
-if (cvDownload) {
-  cvDownload.addEventListener('click', () => {
-    downloads++;
-    localStorage.setItem('cvDownloads', downloads);
-    updateDownloadCount();
-  });
-  
-  function updateDownloadCount() {
-    if (downloadCount) {
-      downloadCount.classList.remove('skeleton');
-      downloadCount.textContent = `(${downloads} downloads)`;
-    }
-  }
-  
-  updateDownloadCount();
-}
 
 // ===== Academic Journey Map =====
 const journeyData = [
@@ -1358,3 +1335,45 @@ document.addEventListener('click', (event) => {
     });
   }
 });
+
+// ===== Publications-per-year chart (papers page) =====
+(function renderPubChart() {
+  const host = document.getElementById('pub-chart');
+  if (!host) return;
+  const counts = {};
+  document.querySelectorAll('.paper-item[data-year]').forEach(li => {
+    const y = li.dataset.year;
+    counts[y] = (counts[y] || 0) + 1;
+  });
+  const years = Object.keys(counts).sort();
+  if (!years.length) return;
+  const max = Math.max(...Object.values(counts));
+  host.innerHTML = years.map(y => {
+    const pct = Math.round((counts[y] / max) * 100);
+    return `<button type="button" class="pub-bar" data-year="${y}" aria-label="${counts[y]} publication${counts[y] > 1 ? 's' : ''} in ${y}">
+      <span class="pub-bar-count">${counts[y]}</span>
+      <span class="pub-bar-fill" style="--h:${pct}%"></span>
+      <span class="pub-bar-year">${y === 'older' ? 'Older' : y}</span>
+    </button>`;
+  }).join('');
+  host.hidden = false;
+  host.addEventListener('click', (e) => {
+    const bar = e.target.closest('.pub-bar');
+    if (!bar) return;
+    const y = bar.dataset.year;
+    const key = (y === 'older' || Number(y) < 2022) ? 'older' : y;
+    const btn = document.querySelector(`.filter-btn[data-filter="${key}"]`);
+    if (btn) btn.click();
+  });
+})();
+
+// ===== Count-up for static header stats =====
+(function countUpStatic() {
+  document.querySelectorAll('.page-header-stats .ph-num').forEach(el => {
+    if (el.id) return; // dynamic ones are handled by their own fetch code
+    const target = parseInt(el.textContent, 10);
+    if (!Number.isFinite(target)) return;
+    el.textContent = '0';
+    whenVisible(el, () => animateCounter(el, target, 900));
+  });
+})();

@@ -45,6 +45,12 @@ def fetch_scholar_data():
 
 def main():
     citations, papers = fetch_scholar_data()
+
+    # Fallback values mean the fetch failed; keep the last good data instead of
+    # overwriting citations.json and polluting the sparkline history.
+    if citations == 174 and papers in (0, 10):
+        print("⚠️ Fetch failed (fallback values) - leaving existing data untouched")
+        return
     
     data = {
         'citations': citations,

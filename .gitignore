@@ -4,3 +4,6 @@ __pycache__/
 # Private CV sources (keep out of GitHub)
 Pritam_resume.zip
 Pritam_resume/
+
+# Local preview config
+.claude/launch.json

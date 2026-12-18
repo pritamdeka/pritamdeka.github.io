@@ -56,9 +56,8 @@ Static personal academic website deployed via GitHub Pages (user site
 - The script writes both `citations.json` (current totals) AND appends a
   dated snapshot to `citations-history.json` (kept to last 180 days),
   which feeds the citation-growth sparkline in the sidebar.
-- Without `SERPAPI_KEY` the script writes fallback values (`174`
-  citations / `10` papers) — so a missing secret silently produces
-  stale-looking numbers, not an error.
+- Without `SERPAPI_KEY` (or if the fetch fails) the script detects its
+  fallback values (`174` / `10`) and leaves the existing data untouched.
 - The same workflow also runs `scripts/generate_feed.py` to regenerate
   `feed.xml` (Atom) from the news items in `index.html`.
 - CI auto-commits with message `📊 Auto-update citation count [skip ci]`
