@@ -1377,3 +1377,40 @@ document.addEventListener('click', (event) => {
     whenVisible(el, () => animateCounter(el, target, 900));
   });
 })();
+
+// ===== Animated projects showcase =====
+(function setupShowcase() {
+  const root = document.getElementById('showcase');
+  if (!root) return;
+  const tabs = [...root.querySelectorAll('.showcase-tab')];
+  const slides = [...root.querySelectorAll('.showcase-slide')];
+  const urlEl = document.getElementById('showcase-url');
+  let current = 0;
+  function show(i) {
+    current = (i + tabs.length) % tabs.length;
+    tabs.forEach((t, n) => {
+      const on = n === current;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    slides.forEach((s, n) => s.classList.toggle('active', n === current));
+    if (urlEl) urlEl.textContent = slides[current].dataset.url;
+    const img = slides[current].querySelector('img');
+    if (img) img.loading = 'eager';
+  }
+  tabs.forEach((t, n) => t.addEventListener('click', () => show(n)));
+  // Progress bar animation ends -> advance (pausing the animation pauses autoplay)
+  root.addEventListener('animationend', (e) => {
+    if (e.animationName === 'sd-progress') show(current + 1);
+  });
+  const pause = () => root.classList.add('paused');
+  const resume = () => root.classList.remove('paused');
+  root.addEventListener('mouseenter', pause);
+  root.addEventListener('mouseleave', resume);
+  root.addEventListener('focusin', pause);
+  root.addEventListener('focusout', resume);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([en]) => en.isIntersecting ? resume() : pause(), { threshold: 0.3 }).observe(root);
+    pause();
+  }
+})();

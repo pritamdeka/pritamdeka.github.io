@@ -5271,3 +5271,90 @@ p, li { text-wrap: pretty; }
   @keyframes pub-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
   .pub-bar-fill { animation: pub-grow 0.7s var(--ease) both; }
 }
+
+@media (max-width: 480px) {
+  .pub-chart { gap: 0.25rem; padding: 0.75rem 0.5rem 0; }
+  .pub-bar { min-width: 0; flex: 1 1 0; }
+}
+
+/* ===== Animated projects showcase ===== */
+.showcase {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) 1.6fr;
+  gap: 1.25rem;
+  margin: 1rem 0 2rem;
+  align-items: stretch;
+}
+.showcase-tabs { display: flex; flex-direction: column; gap: 0.6rem; }
+.showcase-tab {
+  position: relative;
+  text-align: left;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.9rem 1rem 1rem;
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.showcase-tab strong { font-family: var(--font-display); color: var(--text-primary); font-size: 1rem; }
+.showcase-tab span { font-size: 0.82rem; line-height: 1.45; }
+.showcase-tab:hover { border-color: var(--border-strong); }
+.showcase-tab.active { border-color: var(--accent); box-shadow: var(--shadow-glow); color: var(--text-secondary); }
+.showcase-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.showcase-progress {
+  position: absolute; left: 0; bottom: 0; height: 3px; width: 100%;
+  background: var(--gradient-1);
+  transform: scaleX(0); transform-origin: left;
+}
+.showcase-tab.active .showcase-progress { transform: scaleX(1); }
+.showcase-stage { min-width: 0; }
+.browser-frame {
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-hover);
+  overflow: hidden;
+}
+.bf-bar {
+  display: flex; align-items: center; gap: 6px;
+  padding: 0.55rem 0.8rem;
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border);
+}
+.bf-bar span { width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); }
+.bf-bar span:nth-child(1) { background: #ff6058; }
+.bf-bar span:nth-child(2) { background: #ffc130; }
+.bf-bar span:nth-child(3) { background: #27ca40; }
+.bf-bar em {
+  margin-left: 0.6rem; flex: 1; min-width: 0;
+  font-style: normal; font-size: 0.75rem; color: var(--text-muted);
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0.15rem 0.75rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bf-screen { position: relative; aspect-ratio: 1100 / 688; overflow: hidden; background: var(--bg-primary); }
+.showcase-slide { position: absolute; inset: 0; display: block; opacity: 0; pointer-events: none; transition: opacity 0.6s var(--ease); }
+.showcase-slide.active { opacity: 1; pointer-events: auto; }
+.showcase-slide img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transform-origin: 50% 0; }
+.projects-subhead { margin: 0.5rem 0 1rem; font-size: 1.05rem; color: var(--text-secondary); }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes sd-drift { from { transform: scale(1) translateY(0); } to { transform: scale(1.05) translateY(-1.5%); } }
+  @keyframes sd-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .showcase-slide.active img { animation: sd-drift 9s ease-in-out infinite alternate; }
+  .showcase-tab.active .showcase-progress { animation: sd-progress 6s linear both; }
+  .showcase.paused .showcase-tab.active .showcase-progress,
+  .showcase.paused .showcase-slide.active img { animation-play-state: paused; }
+}
+@media (max-width: 800px) {
+  .showcase { grid-template-columns: 1fr; }
+  .showcase-tabs { flex-direction: row; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 0.25rem; }
+  .showcase-tab { flex: 0 0 min(78%, 16rem); scroll-snap-align: start; }
+  .showcase-tab span { display: none; }
+  .showcase-tab.active span { display: block; }
+}

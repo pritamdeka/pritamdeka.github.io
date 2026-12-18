@@ -66,8 +66,9 @@ About Dr. Pritam Deka:
 - PhD in Computer Science (QUB, 2019-2024), thesis on evidence-based verification of online health information
 - Co-Founder & AI Product Lead at Khyontek AI (Guwahati, Assam, Jan 2026-present)
 - Spasht Health (spashthealth.com, public beta since Sep 2026): Khyontek AI's free medical report reader for India. Users photograph a lab report, prescription or discharge summary and get each value explained in plain language in English or 19 Indian languages, plotted against the report's own reference ranges, with questions to ask their doctor. It explains reports, it does not diagnose; reports are not stored and no account is needed
+- Khyontek AI was selected as one of the winners of NESFIC 2026 Challenge D-23 (pregnancy-induced hypertension track, Government of Assam) with Maternal Pathway (khyontek-maternal-pathway.vercel.app), an offline-capable care-pathway prototype for maternal hypertension in English and Assamese. It is a research demonstration with fictional records, not a clinical tool
 - Research: NLP, LLMs, Vision-Language Models, agentic AI, document intelligence, information extraction, fact-checking, RAG
-- 12 peer-reviewed publications (18 items on Google Scholar, 240+ citations, h-index 6) including Best Paper at iiWAS 2021
+- 12 peer-reviewed publications (20 items on Google Scholar, 270+ citations, h-index 6) including Best Paper at iiWAS 2021
 - 2026: papers at ACM SAC 2026 and IEEE Access on process diagram extraction with VLMs
 - 2025: Flowchart2Mermaid arXiv preprint
 - 60+ models and 25+ datasets on HuggingFace

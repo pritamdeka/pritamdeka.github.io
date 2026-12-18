@@ -21,7 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
   <!-- Vis.js for Network Graph -->
   <script type="text/javascript" src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
-  <link rel="stylesheet" href="style-dynamic.css?v=25">
+  <link rel="stylesheet" href="style-dynamic.css?v=27">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="favicon.svg">
   <link rel="alternate" type="application/atom+xml" title="Pritam Deka — News" href="feed.xml">
@@ -268,6 +268,13 @@
         <h2><i class="fas fa-newspaper"></i> Latest News & Updates</h2>
         <div class="news-timeline">
           <div class="news-item">
+            <span class="news-date">December 2026</span>
+            <div class="news-content">
+              <h4><i class="fas fa-trophy"></i> Khyontek AI selected as a NESFIC 2026 winner</h4>
+              <p>Khyontek AI was selected as one of the winners of NESFIC 2026 Challenge D-23 (early detection and care pathways for pregnancy-induced hypertension), run by the Government of Assam, with its Maternal Pathway prototype. Next stage: building an MVP for Demo Day.</p>
+            </div>
+          </div>
+          <div class="news-item">
             <span class="news-date">November 2026</span>
             <div class="news-content">
               <h4><i class="fas fa-briefcase"></i> Joined AICC as AI Engineer</h4>
@@ -348,7 +355,58 @@
       <!-- Projects Showcase -->
       <section class="fade-in" id="projects">
         <h2><i class="fas fa-rocket"></i> Projects &amp; Live Demos</h2>
+        <div class="showcase" id="showcase">
+          <div class="showcase-tabs" role="tablist" aria-label="Featured demos">
+            <button type="button" role="tab" class="showcase-tab active" aria-selected="true" data-i="0">
+              <strong>Maternal Pathway</strong>
+              <span>NESFIC 2026 D-23 winner: maternal hypertension alerts, referrals and postpartum follow-up, in English and Assamese</span>
+              <i class="showcase-progress"></i>
+            </button>
+            <button type="button" role="tab" class="showcase-tab" aria-selected="false" data-i="1">
+              <strong>Spasht Health</strong>
+              <span>Free medical report reader for India: English and 19 Indian languages, usually under half a minute</span>
+              <i class="showcase-progress"></i>
+            </button>
+            <button type="button" role="tab" class="showcase-tab" aria-selected="false" data-i="2">
+              <strong>Flowchart2Mermaid</strong>
+              <span>Upload a flowchart image, get editable Mermaid code. Published at ACM SAC 2026</span>
+              <i class="showcase-progress"></i>
+            </button>
+            <button type="button" role="tab" class="showcase-tab" aria-selected="false" data-i="3">
+              <strong>BelfastBuild AI</strong>
+              <span>RAG planning pre-screener: 4 policy PDFs, ~2.9k indexed chunks, under 3 s average response</span>
+              <i class="showcase-progress"></i>
+            </button>
+          </div>
+          <div class="showcase-stage">
+            <div class="browser-frame">
+              <div class="bf-bar" aria-hidden="true"><span></span><span></span><span></span><em id="showcase-url">khyontek-maternal-pathway.vercel.app</em></div>
+              <div class="bf-screen">
+                <a class="showcase-slide active" href="https://khyontek-maternal-pathway.vercel.app/" target="_blank" rel="noopener noreferrer" data-url="khyontek-maternal-pathway.vercel.app"><img src="assets/shots/maternal-pathway.webp" alt="Maternal Pathway care overview showing fictional pregnancies, alerts, overdue visits and referrals" width="1100" height="688"></a>
+                <a class="showcase-slide" href="https://spashthealth.com/" target="_blank" rel="noopener noreferrer" data-url="spashthealth.com"><img src="assets/shots/spasht-health.webp" alt="Spasht Health home page showing a plain-language HbA1c explanation" width="1100" height="688" loading="lazy"></a>
+                <a class="showcase-slide" href="https://flowchart-to-mermaid.vercel.app/" target="_blank" rel="noopener noreferrer" data-url="flowchart-to-mermaid.vercel.app"><img src="assets/shots/flowchart2mermaid.webp" alt="Flowchart2Mermaid converter with image upload and model selection" width="1100" height="688" loading="lazy"></a>
+                <a class="showcase-slide" href="https://belfastbuild.vercel.app/" target="_blank" rel="noopener noreferrer" data-url="belfastbuild.vercel.app"><img src="assets/shots/belfastbuild.webp" alt="BelfastBuild AI planning compliance pre-screener home page" width="1100" height="688" loading="lazy"></a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <h3 class="projects-subhead">All projects</h3>
         <div class="projects-grid">
+          <div class="project-card spotlight">
+            <span class="project-badge">NESFIC 2026 Winner</span>
+            <div class="project-icon"><i class="fas fa-baby"></i></div>
+            <h3>Maternal Pathway</h3>
+            <p>Offline-capable care-pathway prototype for maternal hypertension: pregnancy registration, visits, blood-pressure and symptom alerts, referral tracking and postpartum follow-up, in English and Assamese. Research demonstration with fictional records, not a clinical tool.</p>
+            <div class="project-tags">
+              <span class="project-tag">Maternal Health</span>
+              <span class="project-tag">PWA</span>
+              <span class="project-tag">Offline-first</span>
+            </div>
+            <div class="project-links">
+              <a href="https://khyontek-maternal-pathway.vercel.app/" target="_blank" rel="noopener noreferrer" class="project-link"><i class="fas fa-external-link-alt"></i> Live demo</a>
+            </div>
+          </div>
+
           <div class="project-card spotlight">
             <div class="project-icon"><i class="fas fa-file-medical"></i></div>
             <h3>Spasht Health</h3>
@@ -467,6 +525,7 @@
               <span class="timeline-date">Jan 2026–Ongoing | Khyontek AI, Guwahati, Assam</span>
               <ul>
                 <li>Lead product strategy and hands-on AI engineering for SME-focused AI products, translating business problems into feasible solution concepts, prototypes and implementation plans</li>
+                <li>Selected as a winner of NESFIC 2026 Challenge D-23 (pregnancy-induced hypertension) with Maternal Pathway, an offline-capable care-pathway prototype in English and Assamese</li>
                 <li>Built a structured AI internship programme and mentor students on practical AI workflows including problem scoping, dataset preparation, model experimentation and reproducible delivery</li>
                 <li>Lead fundraising preparation, product positioning and go-to-market planning, balancing technical ambition with customer value, implementation cost and commercial viability</li>
               </ul>
@@ -492,6 +551,7 @@
               <h3>Research Fellow (AI)</h3>
               <span class="timeline-date">May 2024–Nov 2026 | Queen's University Belfast (PwC ARC)</span>
               <ul>
+                <li>Results: peer-reviewed papers at ACM SAC 2026 and IEEE Access plus the Flowchart2Mermaid arXiv preprint, all on process-diagram understanding with vision-language models (see <a href="https://scholar.google.com/citations?user=b0jYTAUAAAAJ" target="_blank" rel="noopener noreferrer">Google Scholar</a>)</li>
                 <li>Focusing on AI for corporate document understanding with multimodal data processing</li>
                 <li>Investigating GPT-based models and open-source LLMs/VLMs for corporate data analysis</li>
                 <li>Integrating NLP and prompt engineering to streamline information extraction</li>
@@ -677,6 +737,6 @@
 </nav>
 
 
-  <script src="dynamic.js?v=24"></script>
+  <script src="dynamic.js?v=26"></script>
 </body>
 </html>
