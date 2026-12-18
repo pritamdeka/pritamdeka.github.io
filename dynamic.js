@@ -1550,3 +1550,22 @@ document.addEventListener('click', (event) => {
   } else { play(); }
   window.addEventListener('resize', sync, { passive: true });
 })();
+
+/* Hero launch reel: autoplays muted when visible, pauses off-screen, sound on request */
+(function(){
+  const v=document.getElementById('hero-reel'); if(!v) return;
+  const snd=document.getElementById('reel-sound'), pp=document.getElementById('reel-play');
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let userPaused=reduce;
+  const setPP=()=>{pp.innerHTML=v.paused?'<i class="fas fa-play"></i>':'<i class="fas fa-pause"></i>';};
+  const setSnd=()=>{const on=!v.muted;snd.setAttribute('aria-pressed',on);snd.setAttribute('aria-label',on?'Turn sound off':'Turn sound on');snd.innerHTML=on?'<i class="fas fa-volume-high"></i> <span>Sound on</span>':'<i class="fas fa-volume-xmark"></i> <span>Sound off</span>';};
+  v.volume=0.9; setSnd(); setPP();
+  snd.addEventListener('click',()=>{v.muted=!v.muted;setSnd();if(!v.muted&&v.paused){userPaused=false;v.play().catch(()=>{});}});
+  pp.addEventListener('click',()=>{if(v.paused){userPaused=false;v.play().catch(()=>{});}else{userPaused=true;v.pause();}});
+  v.addEventListener('play',setPP); v.addEventListener('pause',setPP);
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(es=>es.forEach(e=>{
+      if(e.isIntersecting){ if(!userPaused) v.play().catch(()=>{}); } else if(!v.paused){ v.pause(); }
+    }),{threshold:.35}).observe(v);
+  } else if(!reduce){ v.play().catch(()=>{}); }
+})();
