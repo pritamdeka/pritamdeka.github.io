@@ -1414,3 +1414,138 @@ document.addEventListener('click', (event) => {
     pause();
   }
 })();
+
+// ===== Career highlights timeline (data-driven; add a line to grow it) =====
+(function renderCareerTimeline() {
+  const host = document.querySelector('.career-timeline');
+  if (!host) return;
+  // ym = YYYY-MM (ordering); noMonth hides the month when it is unknown
+  const TYPES = {
+    venture:   { icon: 'fa-rocket',         label: 'Venture' },
+    career:    { icon: 'fa-briefcase',      label: 'Role' },
+    award:     { icon: 'fa-trophy',         label: 'Award' },
+    education: { icon: 'fa-graduation-cap', label: 'Education' },
+    talk:      { icon: 'fa-microphone',     label: 'Talk' },
+    teaching:  { icon: 'fa-chalkboard-teacher', label: 'Teaching' },
+    review:    { icon: 'fa-clipboard-check', label: 'Service' }
+  };
+  const MILESTONES = [
+    { ym: '2026-12', type: 'award',     title: 'NESFIC 2026 D\u201123 winner', text: 'Khyontek AI selected as a winner of the pregnancy-induced hypertension challenge (Government of Assam).' },
+    { ym: '2026-11', type: 'career',    title: 'AI Engineer, AICC', text: 'AI Collaboration Centre, Queen\u2019s University Belfast: SME scoping, consultancy and hands-on delivery.' },
+    { ym: '2026-09', type: 'venture',   title: 'Launched Spasht Health', text: 'Free medical report reader for India, in English and 19 Indian languages.' },
+    { ym: '2026-06', type: 'review',    title: 'Reviewer, ICML & NeurIPS', text: 'Peer review for two major ML conferences.', noMonth: true },
+    { ym: '2026-01', type: 'venture',   title: 'Co-founded Khyontek AI', text: 'AI Product Lead building SME-focused AI products in Guwahati.' },
+    { ym: '2025-05', type: 'teaching',  title: 'Taught OOP with C++', text: 'Subject teacher at INTO Queen\u2019s University Belfast.' },
+    { ym: '2025-01', type: 'talk',      title: 'Vision & Language Symposium', text: 'Main speaker at Queen\u2019s University Belfast.' },
+    { ym: '2024-12', type: 'education', title: 'PhD completed, QUB', text: 'Evidence-based verification of online health information.' },
+    { ym: '2024-05', type: 'career',    title: 'Research Fellow, PwC ARC', text: 'Agentic and multimodal AI for document and process understanding.' },
+    { ym: '2023-07', type: 'career',    title: 'Senior Research Assistant', text: 'AI and cyber security at the University of Southampton.' },
+    { ym: '2021-11', type: 'award',     title: 'Best Paper, iiWAS', text: 'Best paper award for health fact-checking research.', noMonth: true },
+    { ym: '2019-10', type: 'education', title: 'Began PhD at QUB', text: 'Computer Science, Queen\u2019s University Belfast.' }
+  ];
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const items = MILESTONES.slice().sort((a, b) => a.ym.localeCompare(b.ym)); // oldest -> newest
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const VISIBLE_MOBILE = 6; // phones show the latest N, the rest behind a button
+  let lastYear = '', n = 0;
+  let list = '';
+  items.forEach((m, idx) => {
+    const [y, mo] = m.ym.split('-');
+    const fromEnd = items.length - 1 - idx;
+    const extra = fromEnd >= VISIBLE_MOBILE ? ' ct3-extra' : '';
+    if (y !== lastYear) {
+      const yearVisible = items.some((q, qi) => q.ym.startsWith(y) && items.length - 1 - qi < VISIBLE_MOBILE);
+      list += `<li class="ct3-year${yearVisible ? '' : ' ct3-extra'}" aria-hidden="true"><span>${y}</span></li>`;
+      lastYear = y;
+    }
+    const t = TYPES[m.type] || TYPES.career;
+    const when = m.noMonth ? y : `${MONTHS[+mo - 1]} ${y}`;
+    list += `<li class="ct3-item${extra}${fromEnd === 0 ? ' ct3-latest' : ''}" data-type="${m.type}" style="--i:${n++}">
+      <time class="ct3-when" datetime="${m.ym}">${when}</time>
+      <span class="ct3-dot" aria-hidden="true"><i class="fas ${t.icon}"></i></span>
+      <article class="ct3-card"><span class="ct3-chip">${t.label}</span><h3>${esc(m.title)}</h3><p>${esc(m.text)}</p></article></li>`;
+  });
+  host.classList.add('ct3');
+  host.innerHTML = `
+    <div class="ct3-viewport">
+      <button type="button" class="ct3-nav ct3-prev" aria-label="Earlier milestones"><i class="fas fa-chevron-left"></i></button>
+      <div class="ct3-track" tabindex="0" role="region" aria-label="Career timeline. Scroll sideways or use the arrow keys.">
+        <ol class="ct3-list">${list}</ol>
+      </div>
+      <button type="button" class="ct3-nav ct3-next" aria-label="Later milestones"><i class="fas fa-chevron-right"></i></button>
+    </div>
+    <div class="ct3-progress" aria-hidden="true"><span></span></div>
+    <button type="button" class="ct3-more" aria-expanded="false">Show earlier milestones <i class="fas fa-chevron-down"></i></button>`;
+
+  const track = host.querySelector('.ct3-track');
+  const bar = host.querySelector('.ct3-progress span');
+  const prev = host.querySelector('.ct3-prev');
+  const next = host.querySelector('.ct3-next');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const step = () => Math.max(240, track.clientWidth * 0.7);
+
+  let raf = 0;
+  const sync = () => {
+    raf = 0;
+    const max = track.scrollWidth - track.clientWidth;
+    const p = max > 0 ? track.scrollLeft / max : 1;
+    bar.style.transform = `scaleX(${p})`;
+    prev.disabled = track.scrollLeft <= 4;
+    next.disabled = track.scrollLeft >= max - 4;
+  };
+  track.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
+  prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: reduce ? 'auto' : 'smooth' }));
+  next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: reduce ? 'auto' : 'smooth' }));
+  track.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); next.click(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev.click(); }
+  });
+  // Convert vertical wheel to sideways scroll while the pointer is over the track (desktop only)
+  track.addEventListener('wheel', (e) => {
+    if (window.innerWidth <= 700 || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    const max = track.scrollWidth - track.clientWidth;
+    const atEdge = (e.deltaY < 0 && track.scrollLeft <= 0) || (e.deltaY > 0 && track.scrollLeft >= max - 1);
+    if (atEdge) return; // let the page scroll on
+    e.preventDefault();
+    track.scrollLeft += e.deltaY;
+  }, { passive: false });
+
+  const more = host.querySelector('.ct3-more');
+  more.addEventListener('click', () => {
+    const open = host.classList.toggle('ct3-expanded');
+    more.setAttribute('aria-expanded', open ? 'true' : 'false');
+    more.firstChild.textContent = open ? 'Show fewer ' : 'Show earlier milestones ';
+    more.querySelector('i').className = open ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+  });
+
+  // Start at the newest milestone; when scrolled into view, "play" the career from the start once.
+  const toEnd = () => { track.scrollLeft = track.scrollWidth; sync(); };
+  toEnd();
+  let played = false;
+  const play = () => {
+    if (played) return; played = true;
+    host.classList.add('ct3-in');
+    if (reduce || window.innerWidth <= 700) { toEnd(); return; }
+    const max = track.scrollWidth - track.clientWidth;
+    if (max <= 0) return;
+    let cancelled = false;
+    const stop = () => { cancelled = true; };
+    ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(ev => track.addEventListener(ev, stop, { once: true, passive: true }));
+    const dur = Math.min(4200, 1400 + items.length * 260);
+    const t0 = performance.now();
+    track.style.scrollSnapType = 'none';
+    track.scrollLeft = 0;
+    (function frame(now) {
+      if (cancelled) { track.style.scrollSnapType = ''; return; }
+      const p = Math.min((now - t0) / dur, 1);
+      const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      track.scrollLeft = max * e;
+      if (p < 1) requestAnimationFrame(frame); else track.style.scrollSnapType = '';
+    })(t0);
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { io.disconnect(); play(); } }, { threshold: 0.35 });
+    io.observe(host);
+  } else { play(); }
+  window.addEventListener('resize', sync, { passive: true });
+})();
