@@ -5477,3 +5477,48 @@ footer a { color: #b8c0ff; text-decoration: underline; text-underline-offset: 2p
 footer a:hover { color: #fff; }
 .dark-mode footer { background: var(--bg-secondary); color: var(--text-secondary); border-top: 1px solid var(--border); }
 .blog-article .blog-meta { color: var(--text-secondary); }
+
+/* ===== Coloured category tags ===== */
+.cat-row { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.45rem; }
+.cat-row-sm { margin: 0.1rem 0 0.15rem; }
+.cat-tag {
+  --tc: #475467;
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  padding: 0.12rem 0.6rem; border-radius: 999px;
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.5;
+  color: var(--tc); background: color-mix(in srgb, var(--tc) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tc) 30%, transparent);
+}
+.cat-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--tc); }
+.cat-venture    { --tc: #be185d; }
+.cat-product    { --tc: #3347d4; }
+.cat-service    { --tc: #0f766e; }
+.cat-research   { --tc: #6d28d9; }
+.cat-opensource { --tc: #047857; }
+.cat-award      { --tc: #b45309; }
+.cat-internal   { --tc: #475467; }
+.cat-teaching   { --tc: #0e7490; }
+.cat-industry   { --tc: #9a3412; }
+.dark-mode .cat-venture    { --tc: #f472b6; }
+.dark-mode .cat-product    { --tc: #a5b0ff; }
+.dark-mode .cat-service    { --tc: #5eead4; }
+.dark-mode .cat-research   { --tc: #c4b5fd; }
+.dark-mode .cat-opensource { --tc: #6ee7b7; }
+.dark-mode .cat-award      { --tc: #fcd34d; }
+.dark-mode .cat-internal   { --tc: #cbd5e1; }
+.dark-mode .cat-teaching   { --tc: #67e8f9; }
+.dark-mode .cat-industry   { --tc: #fdba74; }
+.project-card .cat-row { margin-top: 0.1rem; }
+.ct3-item[data-type="service"] { --c: #14b8a6; }
+.ct3-chip { color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.dark-mode .ct3-chip { color: var(--c); }
+
+/* ===== Launch reel ===== */
+.reel { margin: 1rem 0 1.5rem; }
+.reel video {
+  display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius);
+  background: #0c0e1f; border: 1px solid var(--border-strong); box-shadow: var(--shadow-hover);
+}
+.reel figcaption { margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-secondary); display: flex; gap: 0.5rem; align-items: center; }
+/* timeline chip: readable tint in both themes */
+.ct3-chip { color: color-mix(in srgb, var(--c) 55%, var(--text-primary)); }

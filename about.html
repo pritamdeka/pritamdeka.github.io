@@ -21,7 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
   <!-- Vis.js for Network Graph -->
   <script type="text/javascript" src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
-  <link rel="stylesheet" href="style-dynamic.css?v=32">
+  <link rel="stylesheet" href="style-dynamic.css?v=34">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="favicon.svg">
   <link rel="alternate" type="application/atom+xml" title="Pritam Deka — News" href="feed.xml">
@@ -355,25 +355,31 @@
       <!-- Projects Showcase -->
       <section class="fade-in" id="projects">
         <h2><i class="fas fa-rocket"></i> Projects &amp; Live Demos</h2>
+        <figure class="reel">
+          <video controls preload="none" playsinline poster="assets/launch-reel-poster.jpg" aria-label="Launch reel covering Maternal Pathway, Spasht Health, Flowchart2Mermaid and BelfastBuild AI">
+            <source src="assets/launch-reel.mp4" type="video/mp4">
+          </video>
+          <figcaption><i class="fas fa-film"></i> Launch reel: all projects in 36 seconds</figcaption>
+        </figure>
         <div class="showcase" id="showcase">
           <div class="showcase-tabs" role="tablist" aria-label="Featured demos">
             <button type="button" role="tab" class="showcase-tab active" aria-selected="true" data-i="0">
-              <strong>Maternal Pathway</strong>
+              <strong>Maternal Pathway</strong><div class="cat-row cat-row-sm"><span class="cat-tag cat-venture">Venture</span><span class="cat-tag cat-award">Award</span></div>
               <span>NESFIC 2026 D-23 winner: maternal hypertension alerts, referrals and postpartum follow-up, in English and Assamese</span>
               <i class="showcase-progress"></i>
             </button>
             <button type="button" role="tab" class="showcase-tab" aria-selected="false" data-i="1">
-              <strong>Spasht Health</strong>
+              <strong>Spasht Health</strong><div class="cat-row cat-row-sm"><span class="cat-tag cat-venture">Venture</span><span class="cat-tag cat-product">Product</span></div>
               <span>Free medical report reader for India: English and 19 Indian languages, usually under half a minute</span>
               <i class="showcase-progress"></i>
             </button>
             <button type="button" role="tab" class="showcase-tab" aria-selected="false" data-i="2">
-              <strong>Flowchart2Mermaid</strong>
+              <strong>Flowchart2Mermaid</strong><div class="cat-row cat-row-sm"><span class="cat-tag cat-research">Research</span><span class="cat-tag cat-product">Product</span></div>
               <span>Upload a flowchart image, get editable Mermaid code. Published at ACM SAC 2026</span>
               <i class="showcase-progress"></i>
             </button>
             <button type="button" role="tab" class="showcase-tab" aria-selected="false" data-i="3">
-              <strong>BelfastBuild AI</strong>
+              <strong>BelfastBuild AI</strong><div class="cat-row cat-row-sm"><span class="cat-tag cat-product">Product</span></div>
               <span>RAG planning pre-screener: 4 policy PDFs, ~2.9k indexed chunks, under 3 s average response</span>
               <i class="showcase-progress"></i>
             </button>
@@ -395,6 +401,7 @@
           <div class="project-card spotlight">
             <span class="project-badge">NESFIC 2026 Winner</span>
             <div class="project-icon"><i class="fas fa-baby"></i></div>
+            <div class="cat-row"><span class="cat-tag cat-venture">Venture</span><span class="cat-tag cat-award">Award</span></div>
             <h3>Maternal Pathway</h3>
             <p>Offline-capable care-pathway prototype for maternal hypertension: pregnancy registration, visits, blood-pressure and symptom alerts, referral tracking and postpartum follow-up, in English and Assamese. Research demonstration with fictional records, not a clinical tool.</p>
             <div class="project-tags">
@@ -409,6 +416,7 @@
 
           <div class="project-card spotlight">
             <div class="project-icon"><i class="fas fa-file-medical"></i></div>
+            <div class="cat-row"><span class="cat-tag cat-venture">Venture</span><span class="cat-tag cat-product">Product</span></div>
             <h3>Spasht Health</h3>
             <p>Khyontek AI's free medical report reader for India. Photograph a lab report, prescription or discharge summary and get each value explained in plain language, plotted against the report's own reference ranges, with questions for your doctor. No account, reports not stored.</p>
             <div class="project-tags">
@@ -423,6 +431,7 @@
 
           <div class="project-card spotlight">
             <div class="project-icon"><i class="fas fa-project-diagram"></i></div>
+            <div class="cat-row"><span class="cat-tag cat-research">Research</span><span class="cat-tag cat-product">Product</span></div>
             <h3>Flowchart2Mermaid</h3>
             <p>Vision-Language Model powered app converting uploaded flowchart images into editable Mermaid code, with diagram preview, export and AI-assisted refinement.</p>
             <div class="project-tags">
@@ -438,6 +447,7 @@
 
           <div class="project-card spotlight">
             <div class="project-icon"><i class="fas fa-building"></i></div>
+            <div class="cat-row"><span class="cat-tag cat-product">Product</span></div>
             <h3>BelfastBuild AI</h3>
             <p>RAG-based planning-compliance pre-screener for Northern Ireland planning proposals. Cross-references policy sources, validates postcodes, flags conflicts and cites sources.</p>
             <div class="project-tags">
@@ -452,6 +462,7 @@
 
           <div class="project-card spotlight">
             <div class="project-icon"><i class="fas fa-heartbeat"></i></div>
+            <div class="cat-row"><span class="cat-tag cat-research">Research</span><span class="cat-tag cat-opensource">Open source</span></div>
             <h3>Biomedical Fact-Checker</h3>
             <p>PhD-derived demo verifying health-related claims against biomedical evidence using retrieval, evidence extraction, claim classification and explanation generation.</p>
             <div class="project-tags">
@@ -467,6 +478,7 @@
           <div class="project-card spotlight">
             <span class="project-badge">Internal</span>
             <div class="project-icon"><i class="fas fa-code-branch"></i></div>
+            <div class="cat-row"><span class="cat-tag cat-service">Service</span><span class="cat-tag cat-internal">Internal</span></div>
             <h3>BPMN Fullstack App</h3>
             <p>Fullstack image-to-BPMN XML prototype with a FastAPI backend, OpenAI GPT-4o and a frontend editor for image upload and live BPMN rendering. Built for PwC ARC.</p>
             <div class="project-tags">
@@ -481,6 +493,7 @@
 
           <div class="project-card spotlight">
             <div class="project-icon"><i class="fas fa-database"></i></div>
+            <div class="cat-row"><span class="cat-tag cat-research">Research</span><span class="cat-tag cat-opensource">Open source</span></div>
             <h3>Cyber-Attack Attribution Dataset</h3>
             <p>Publicly released labelled dataset for named entity recognition and predictive cyber-attack attribution, with preprocessing and evaluation workflows.</p>
             <div class="project-tags">
@@ -496,6 +509,7 @@
 
           <div class="project-card spotlight">
             <div class="project-icon"><i class="fas fa-robot"></i></div>
+            <div class="cat-row"><span class="cat-tag cat-opensource">Open source</span></div>
             <h3>Open-Source AI Assets</h3>
             <p>60+ fine-tuned models and 25+ datasets on Hugging Face across document intelligence, retrieval, classification, biomedical NLP and multimodal reasoning.</p>
             <div class="project-tags">
@@ -521,6 +535,7 @@
           <div class="timeline-item" data-cat="industry">
             <div class="timeline-marker"></div>
             <div class="timeline-content">
+              <div class="cat-row"><span class="cat-tag cat-venture">Venture</span></div>
               <h3>Co-Founder & AI Product Lead</h3>
               <span class="timeline-date">Jan 2026–Ongoing | Khyontek AI, Guwahati, Assam</span>
               <ul>
@@ -535,6 +550,7 @@
           <div class="timeline-item" data-cat="research">
             <div class="timeline-marker"></div>
             <div class="timeline-content">
+              <div class="cat-row"><span class="cat-tag cat-service">Service</span></div>
               <h3>AI Engineer</h3>
               <span class="timeline-date">Nov 2026–Ongoing | AI Collaboration Centre (AICC), Queen's University Belfast</span>
               <ul>
@@ -548,6 +564,7 @@
 <div class="timeline-item" data-cat="research">
             <div class="timeline-marker"></div>
             <div class="timeline-content">
+              <div class="cat-row"><span class="cat-tag cat-research">Research</span><span class="cat-tag cat-service">Service</span></div>
               <h3>Research Fellow (AI)</h3>
               <span class="timeline-date">May 2024–Nov 2026 | Queen's University Belfast (PwC ARC)</span>
               <ul>
@@ -565,6 +582,7 @@
           <div class="timeline-item" data-cat="teaching">
             <div class="timeline-marker"></div>
             <div class="timeline-content">
+              <div class="cat-row"><span class="cat-tag cat-teaching">Teaching</span></div>
               <h3>Subject Teacher</h3>
               <span class="timeline-date">May 2025–August 2025 | INTO Queen's University Belfast</span>
               <ul>
@@ -578,6 +596,7 @@
           <div class="timeline-item" data-cat="research">
             <div class="timeline-marker"></div>
             <div class="timeline-content">
+              <div class="cat-row"><span class="cat-tag cat-research">Research</span></div>
               <h3>Senior Research Assistant (AI-Security)</h3>
               <span class="timeline-date">Jul 2023–Jan 2024 | University of Southampton</span>
               <ul>
@@ -591,6 +610,7 @@
           <div class="timeline-item" data-cat="industry">
             <div class="timeline-marker"></div>
             <div class="timeline-content">
+              <div class="cat-row"><span class="cat-tag cat-industry">Industry</span></div>
               <h3>AI Intern</h3>
               <span class="timeline-date">Mar 2022–Sep 2022 | Momentone</span>
               <ul>
@@ -603,6 +623,7 @@
           <div class="timeline-item" data-cat="teaching">
             <div class="timeline-marker"></div>
             <div class="timeline-content">
+              <div class="cat-row"><span class="cat-tag cat-teaching">Teaching</span></div>
               <h3>Lecturer</h3>
               <span class="timeline-date">Aug 2018–Sep 2019 | Royal Global University, Assam</span>
               <ul>
@@ -737,6 +758,6 @@
 </nav>
 
 
-  <script src="dynamic.js?v=28"></script>
+  <script src="dynamic.js?v=29"></script>
 </body>
 </html>

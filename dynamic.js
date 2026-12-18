@@ -1427,11 +1427,12 @@ document.addEventListener('click', (event) => {
     education: { icon: 'fa-graduation-cap', label: 'Education' },
     talk:      { icon: 'fa-microphone',     label: 'Talk' },
     teaching:  { icon: 'fa-chalkboard-teacher', label: 'Teaching' },
-    review:    { icon: 'fa-clipboard-check', label: 'Service' }
+    review:    { icon: 'fa-clipboard-check', label: 'Review' },
+    service:   { icon: 'fa-handshake',      label: 'Service' }
   };
   const MILESTONES = [
     { ym: '2026-12', type: 'award',     title: 'NESFIC 2026 D\u201123 winner', text: 'Khyontek AI selected as a winner of the pregnancy-induced hypertension challenge (Government of Assam).' },
-    { ym: '2026-11', type: 'career',    title: 'AI Engineer, AICC', text: 'AI Collaboration Centre, Queen\u2019s University Belfast: SME scoping, consultancy and hands-on delivery.' },
+    { ym: '2026-11', type: 'service',   title: 'AI Engineer, AICC', text: 'AI Collaboration Centre, Queen\u2019s University Belfast: SME scoping, consultancy and hands-on delivery.' },
     { ym: '2026-09', type: 'venture',   title: 'Launched Spasht Health', text: 'Free medical report reader for India, in English and 19 Indian languages.' },
     { ym: '2026-06', type: 'review',    title: 'Reviewer, ICML & NeurIPS', text: 'Peer review for two major ML conferences.', noMonth: true },
     { ym: '2026-01', type: 'venture',   title: 'Co-founded Khyontek AI', text: 'AI Product Lead building SME-focused AI products in Guwahati.' },

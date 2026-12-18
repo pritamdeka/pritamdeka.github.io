@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>reel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Sora:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0e1f;--ink:#f3f4ff;--mut:#a9b0d6;--ac:#7c8cff;--v:#9b6bff;--pk:#f472b6;--tl:#5eead4;--gd:#fcd34d}
+*{box-sizing:border-box;margin:0}
+html,body{width:1280px;height:720px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Inter,'Segoe UI',sans-serif}
+.bg{position:absolute;inset:0;background:radial-gradient(900px 500px at 15% 10%,rgba(124,140,255,.28),transparent 60%),radial-gradient(800px 500px at 90% 90%,rgba(155,107,255,.25),transparent 60%),var(--bg)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px;animation:drift 18s linear infinite}
+@keyframes drift{to{background-position:48px 48px}}
+.scene{position:absolute;inset:0;padding:64px 72px;display:none}
+.scene.on{display:block}
+.display{font-family:Sora,sans-serif;font-weight:800;letter-spacing:-.03em}
+.in{opacity:0;animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+.out{animation:fade .45s ease forwards}
+@keyframes fade{to{opacity:0;transform:scale(.985)}}
+/* intro / outro */
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;gap:18px}
+.avatar{width:150px;height:150px;border-radius:50%;border:4px solid rgba(255,255,255,.25);box-shadow:0 0 0 10px rgba(124,140,255,.18)}
+h1.big{font-size:84px;line-height:1.02;color:#fff}
+.sub{font-size:26px;color:var(--mut);max-width:880px;line-height:1.45}
+.pill{display:inline-block;padding:6px 18px;border-radius:99px;font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;border:1px solid rgba(255,255,255,.22);color:#dfe3ff;background:rgba(255,255,255,.06)}
+/* project scene */
+.proj{display:grid;grid-template-columns:1fr 640px;gap:48px;align-items:center;height:100%}
+.tags{display:flex;gap:10px;margin-bottom:18px}
+.tag{padding:5px 14px;border-radius:99px;font-size:14px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;border:1px solid;display:inline-flex;gap:8px;align-items:center}
+.tag::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.t-venture{color:var(--pk);background:rgba(244,114,182,.12);border-color:rgba(244,114,182,.4)}
+.t-product{color:#a5b0ff;background:rgba(165,176,255,.12);border-color:rgba(165,176,255,.4)}
+.t-research{color:#c4b5fd;background:rgba(196,181,253,.12);border-color:rgba(196,181,253,.4)}
+.t-award{color:var(--gd);background:rgba(252,211,77,.12);border-color:rgba(252,211,77,.4)}
+.t-service{color:var(--tl);background:rgba(94,234,212,.12);border-color:rgba(94,234,212,.4)}
+.proj h2{font-size:60px;line-height:1.05;margin-bottom:18px}
+.proj p{font-size:24px;line-height:1.5;color:var(--mut);max-width:520px}
+.url{margin-top:26px;font-size:20px;color:#cfd5ff;font-weight:600}
+.stats{display:flex;gap:28px;margin-top:28px}
+.stat b{display:block;font-family:Sora;font-size:44px}
+.stat span{font-size:15px;color:var(--mut)}
+.frame{border-radius:16px;overflow:hidden;background:#111430;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 1px rgba(124,140,255,.18);transform:perspective(1400px) rotateY(-7deg) rotateX(2deg);opacity:0;animation:frameIn .9s .15s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes frameIn{from{opacity:0;transform:perspective(1400px) rotateY(-22deg) translateX(80px)}to{opacity:1;transform:perspective(1400px) rotateY(-7deg) rotateX(2deg)}}
+.bar{display:flex;gap:7px;align-items:center;padding:10px 14px;background:#171a3c}
+.bar i{width:11px;height:11px;border-radius:50%;background:#ff6058}.bar i:nth-child(2){background:#ffc130}.bar i:nth-child(3){background:#27ca40}
+.bar em{margin-left:12px;font-style:normal;font-size:13px;color:#aab;background:#0f1230;padding:3px 14px;border-radius:99px}
+.shot{height:376px;overflow:hidden;background:#fff}
+.shot img{width:100%;display:block;transform-origin:50% 0;animation:zoom 7s ease-in-out forwards}
+@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.09) translateY(-3%)}}
+.chip-badge{position:absolute;right:72px;top:46px;font-size:15px;color:var(--mut);letter-spacing:.14em}
+/* progress */
+.prog{position:absolute;left:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--ac),var(--v));width:0}
+.brand{position:absolute;left:72px;top:40px;font-family:Sora;font-weight:800;font-size:20px;color:#c7cdff;letter-spacing:.02em;z-index:5}
+.cnt{position:absolute;right:72px;top:44px;font-size:15px;color:var(--mut);letter-spacing:.14em;z-index:5}
+</style></head><body>
+<div class="bg"></div><div class="grid"></div>
+<div class="brand">pritamdeka.com</div><div class="cnt" id="cnt"></div>
+<div id="stage"></div><div class="prog" id="prog"></div>
+<script>
+const SH='file:///C:/Users/prita/OneDrive/Documents/GitHub/pritamdeka.github.io/assets/';
+const P=[
+ {t:['venture','award'],tl:['Venture','Award'],name:'Maternal Pathway',line:'Offline-first care pathway for maternal hypertension, in English and Assamese. Winner, NESFIC 2026 D-23.',url:'khyontek-maternal-pathway.vercel.app',img:'maternal-pathway.webp'},
+ {t:['venture','product'],tl:['Venture','Product'],name:'Spasht Health',line:'Your medical report in plain words: English and 19 Indian languages, usually under half a minute.',url:'spashthealth.com',img:'spasht-health.webp'},
+ {t:['research','product'],tl:['Research','Product'],name:'Flowchart2Mermaid',line:'Upload a flowchart image and get editable Mermaid code. Published at ACM SAC 2026.',url:'flowchart-to-mermaid.vercel.app',img:'flowchart2mermaid.webp'},
+ {t:['product'],tl:['Product'],name:'BelfastBuild AI',line:'Planning compliance pre-screened against Northern Ireland policy, with cited sources.',url:'belfastbuild.vercel.app',img:'belfastbuild.webp',stats:[['4','policy PDFs'],['~2.9k','indexed chunks'],['<3 s','avg response']]}
+];
+const S=[{d:4.2,html:`<div class="center">
+  <img class="avatar in" style="--d:.1s" src="${SH}profile-hero.webp">
+  <span class="pill in" style="--d:.35s">Selected work</span>
+  <h1 class="big display in" style="--d:.55s">Things I build.</h1>
+  <p class="sub in" style="--d:.9s">Practical AI for documents, health and business. From research to products people can use.</p></div>`}];
+P.forEach(p=>S.push({d:6.4,html:`<div class="proj"><div>
+  <div class="tags in" style="--d:.1s">${p.t.map((c,i)=>`<span class="tag t-${c}">${p.tl[i]}</span>`).join('')}</div>
+  <h2 class="display in" style="--d:.25s">${p.name}</h2>
+  <p class="in" style="--d:.45s">${p.line}</p>
+  ${p.stats?`<div class="stats in" style="--d:.7s">${p.stats.map(s=>`<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>`:''}
+  <div class="url in" style="--d:.85s">${p.url} &rarr;</div></div>
+  <div class="frame"><div class="bar"><i></i><i></i><i></i><em>${p.url}</em></div><div class="shot"><img src="${SH}shots/${p.img}"></div></div></div>`}));
+S.push({d:4.4,html:`<div class="center">
+  <span class="pill in" style="--d:.1s">By the numbers</span>
+  <div class="stats in" style="--d:.3s;gap:70px"><div class="stat"><b data-n="12" style="font-size:96px">0</b><span style="font-size:20px">peer-reviewed papers</span></div><div class="stat"><b data-n="60" data-s="+" style="font-size:96px">0</b><span style="font-size:20px">open-source models</span></div><div class="stat"><b data-n="25" data-s="+" style="font-size:96px">0</b><span style="font-size:20px">public datasets</span></div></div></div>`});
+S.push({d:4.6,html:`<div class="center">
+  <h1 class="big display in" style="--d:.1s;font-size:72px">Let&rsquo;s build something useful.</h1>
+  <p class="sub in" style="--d:.5s">Dr. Pritam Deka &middot; AI Engineer &middot; Co-founder, Khyontek AI</p>
+  <span class="pill in" style="--d:.8s;font-size:22px;letter-spacing:.06em;text-transform:none">pritamdeka.com</span></div>`});
+const total=S.reduce((a,s)=>a+s.d,0),stage=document.getElementById('stage'),prog=document.getElementById('prog'),cnt=document.getElementById('cnt');
+let i=0,elapsed=0;const t0=performance.now();
+function counters(el){el.querySelectorAll('[data-n]').forEach(b=>{const n=+b.dataset.n,sfx=b.dataset.s||'',s=performance.now();(function f(now){const p=Math.min((now-s)/1400,1);b.textContent=Math.round(n*(1-Math.pow(1-p,3)))+sfx;if(p<1)requestAnimationFrame(f)})(s)})}
+function show(){const sc=S[i];const el=document.createElement('div');el.className='scene on';el.innerHTML=sc.html;stage.appendChild(el);counters(el);
+ cnt.textContent=(i>=1&&i<=P.length)?`0${i} / 0${P.length}`:'';
+ const prev=stage.children.length>1?stage.children[0]:null;
+ setTimeout(()=>{el.classList.add('out-pending')},0);
+ setTimeout(()=>{el.firstElementChild&&0;el.classList.add('x')},sc.d*1000-450);
+ if(i<S.length-1)setTimeout(()=>{el.classList.add('out');},sc.d*1000-450);
+ setTimeout(()=>{if(i<S.length-1)el.remove();i++;if(i<S.length)show();else document.title='DONE'},sc.d*1000);}
+show();
+(function tick(now){prog.style.width=Math.min((now-t0)/(total*1000),1)*100+'%';if(document.title!=='DONE')requestAnimationFrame(tick)})(t0);
+window.__total=total;
+</script></body></html>

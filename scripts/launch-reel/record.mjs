@@ -1,0 +1,15 @@
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+const require = createRequire('E:/khyontekAI_apps/assam_startup_challenge/pih_early_detection/proposal/video/package.json');
+const { chromium } = require('playwright-core');
+const OUT = process.argv[2], PAGE = process.argv[3];
+fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
+const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir: OUT, size: { width: 1280, height: 720 } } });
+const page = await ctx.newPage();
+await page.goto('file:///' + PAGE.replace(/\\/g, '/'));
+await page.waitForFunction(() => document.title === 'DONE', null, { timeout: 90000 });
+await page.waitForTimeout(600);
+await page.screenshot({ path: OUT + '/last.png' });
+await ctx.close(); await browser.close();
+console.log('recorded');
