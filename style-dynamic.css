@@ -5582,3 +5582,55 @@ footer a:hover { color: #fff; }
 
 .landing-btn.primary { color: #2a2f9e; }
 .landing-btn.primary:hover { color: #1c2078; }
+
+/* ===== Landing v3: What I Do as a pipeline ===== */
+.flow { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2.2rem; position: relative; counter-reset: none; }
+.flow::before { /* the rail */
+  content: ''; position: absolute; left: 22px; right: 0; top: 22px; height: 2px; background: var(--border-strong, var(--border));
+  transform-origin: left; transform: scaleX(0); transition: transform 1.4s var(--ease) .2s;
+}
+.reveal.revealed .flow::before { transform: scaleX(1); }
+.flow-step { position: relative; padding-top: 4.2rem; }
+.flow-node {
+  position: absolute; top: 0; left: 0; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  font: 700 .85rem/1 var(--font-display); letter-spacing: .04em; color: var(--accent); background: var(--bg-primary); border: 2px solid var(--accent);
+}
+.flow-step:last-child .flow-node { background: var(--accent); color: var(--bg-primary); }
+.flow-step::after { /* arrow head into the next step */
+  content: ''; position: absolute; top: 17px; right: calc(-1.1rem - 6px); width: 10px; height: 10px; border-top: 2px solid var(--border-strong, var(--border)); border-right: 2px solid var(--border-strong, var(--border)); transform: rotate(45deg);
+}
+.flow-step:last-child::after { display: none; }
+.flow-kicker { font: 700 .72rem/1 var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); margin: 0 0 .55rem; }
+.flow-step h3 { font-family: var(--font-display); font-size: 1.3rem; line-height: 1.2; margin: 0 0 .6rem; color: var(--text-primary); background: none; -webkit-text-fill-color: var(--text-primary); animation: none; text-wrap: balance; }
+.flow-step > p:not(.flow-kicker):not(.flow-proof) { font-size: .95rem; line-height: 1.65; color: var(--text-secondary); margin: 0 0 1rem; text-wrap: pretty; }
+.flow-proof { display: flex; flex-direction: column; gap: .35rem; margin: 0 0 1rem; padding: .8rem 0 0; border-top: 1px dashed var(--border-strong, var(--border)); font: 500 .82rem/1.3 ui-monospace, 'Cascadia Code', Consolas, monospace; color: var(--text-primary); }
+.flow-proof span::before { content: '\2192  '; color: var(--accent); }
+.flow-link { font-size: .88rem; font-weight: 700; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.flow-link:hover { color: var(--accent-hover); }
+.flow-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+@media (prefers-reduced-motion: reduce) { .flow::before { transition: none; transform: scaleX(1); } }
+@media (max-width: 800px) {
+  .flow { grid-template-columns: 1fr; gap: 2.2rem 0; }
+  .flow::before { left: 22px; right: auto; top: 22px; bottom: 22px; width: 2px; height: auto; transform: scaleY(0); transform-origin: top; }
+  .reveal.revealed .flow::before { transform: scaleY(1); }
+  .flow-step { padding: 0 0 0 4rem; min-height: 46px; }
+  .flow-step::after { display: none; }
+}
+
+/* ===== Landing v3: Tech stack as architecture layers ===== */
+.layers { margin-top: 2rem; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-secondary); }
+.layer { display: grid; grid-template-columns: 150px minmax(0, 1fr); border-top: 1px solid var(--border); }
+.layer:first-child { border-top: 0; }
+.layer-label { padding: 1.2rem 1.2rem; display: flex; flex-direction: column; gap: .25rem; justify-content: center; background: var(--bg-primary); border-right: 1px solid var(--border); font: 700 .82rem/1.2 var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: var(--text-primary); }
+.layer-code { font: 500 .72rem/1 ui-monospace, 'Cascadia Code', Consolas, monospace; letter-spacing: .08em; color: var(--accent); }
+.layer-body { padding: .9rem 1.4rem; display: flex; flex-direction: column; gap: .55rem; justify-content: center; }
+.layer-row { display: flex; gap: .9rem; align-items: baseline; flex-wrap: wrap; }
+.layer-sub { flex: none; min-width: 2.6rem; font: 500 .7rem/1 ui-monospace, 'Cascadia Code', Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+.layer-items { display: flex; flex-wrap: wrap; gap: .3rem 1.3rem; }
+.layer-item { font-size: .95rem; font-weight: 600; color: var(--text-primary); border-bottom: 1px solid transparent; transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+.layer-item:hover { color: var(--accent); border-bottom-color: var(--accent); }
+@media (max-width: 640px) {
+  .layer { grid-template-columns: 1fr; }
+  .layer-label { flex-direction: row; align-items: baseline; gap: .7rem; border-right: 0; border-bottom: 1px solid var(--border); padding: .7rem 1.1rem; }
+}
+.layer-row { flex-wrap: nowrap; } .layer-items { flex: 1; min-width: 0; }

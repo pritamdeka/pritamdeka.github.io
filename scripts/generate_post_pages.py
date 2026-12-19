@@ -197,7 +197,7 @@ def page_html(entry, body, newer, older):
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="manifest" href="/manifest.json">
-  <link rel="stylesheet" href="/style-dynamic.css?v=37">
+  <link rel="stylesheet" href="/style-dynamic.css?v=42">
   <script defer src="https://cloud.umami.is/script.js" data-website-id="64321948-50ef-4c25-a960-5e7bdd9b838a"></script>
 </head>
 <body class="light-mode blog-page">
