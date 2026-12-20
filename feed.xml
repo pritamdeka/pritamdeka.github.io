@@ -25,6 +25,15 @@
     <author><name>Dr. Pritam Deka (AI digest)</name></author>
   </entry>
   <entry>
+    <id>urn:pritamdeka:news:0:2026-12</id>
+    <title>Khyontek AI selected as a NESFIC 2026 winner</title>
+    <link href="https://pritamdeka.com/about.html#news"/>
+    <updated>2026-12-01T00:00:00Z</updated>
+    <published>2026-12-01T00:00:00Z</published>
+    <summary>Khyontek AI was selected as one of the winners of NESFIC 2026 Challenge D-23 (early detection and care pathways for pregnancy-induced hypertension), run by the Government of Assam, with its Maternal Pathway prototype. Next stage: building an MVP for Demo Day.</summary>
+    <author><name>Dr. Pritam Deka</name></author>
+  </entry>
+  <entry>
     <id>urn:pritamdeka:blog:2026-11-30</id>
     <title>Why DMTP Better First Token Matters for Reliable AI Systems</title>
     <link href="https://pritamdeka.com/blog/2026-11-30-why-dmtp-better-first-token-matters-for-reliable-ai-systems"/>
@@ -68,6 +77,15 @@
     <published>2026-11-02T09:00:00Z</published>
     <summary>The notable work this week moves effort from architecture toward infrastructure — guardrails, memory contracts, serving efficiency, and the measurement practices that decide whether a technique survives contact with prod...</summary>
     <author><name>Dr. Pritam Deka (AI digest)</name></author>
+  </entry>
+  <entry>
+    <id>urn:pritamdeka:news:1:2026-11</id>
+    <title>Joined AICC as AI Engineer</title>
+    <link href="https://pritamdeka.com/about.html#news"/>
+    <updated>2026-11-01T00:00:00Z</updated>
+    <published>2026-11-01T00:00:00Z</published>
+    <summary>Started as an AI Engineer with the AI Collaboration Centre (AICC) on the Queen&#x27;s University Belfast side, scoping SME pain points and delivering AI solutions through consultancy, research and hands-on work.</summary>
+    <author><name>Dr. Pritam Deka</name></author>
   </entry>
   <entry>
     <id>urn:pritamdeka:blog:2026-10-26</id>
@@ -142,7 +160,7 @@
     <author><name>Dr. Pritam Deka (AI digest)</name></author>
   </entry>
   <entry>
-    <id>urn:pritamdeka:news:0:2026-09</id>
+    <id>urn:pritamdeka:news:2:2026-09</id>
     <title>Launched Spasht Health (Public Beta)</title>
     <link href="https://pritamdeka.com/about.html#news"/>
     <updated>2026-09-01T00:00:00Z</updated>
@@ -259,7 +277,7 @@
     <author><name>Dr. Pritam Deka (AI digest)</name></author>
   </entry>
   <entry>
-    <id>urn:pritamdeka:news:2:2026-03</id>
+    <id>urn:pritamdeka:news:4:2026-03</id>
     <title>Paper Accepted at ACM SAC 2026</title>
     <link href="https://pritamdeka.com/about.html#news"/>
     <updated>2026-03-01T00:00:00Z</updated>
@@ -268,7 +286,7 @@
     <author><name>Dr. Pritam Deka</name></author>
   </entry>
   <entry>
-    <id>urn:pritamdeka:news:1:2026-01</id>
+    <id>urn:pritamdeka:news:3:2026-01</id>
     <title>Co-Founded Khyontek AI</title>
     <link href="https://pritamdeka.com/about.html#news"/>
     <updated>2026-01-01T00:00:00Z</updated>
@@ -277,7 +295,7 @@
     <author><name>Dr. Pritam Deka</name></author>
   </entry>
   <entry>
-    <id>urn:pritamdeka:news:3:2025-01</id>
+    <id>urn:pritamdeka:news:5:2025-01</id>
     <title>Vision and Language Symposium Speaker</title>
     <link href="https://pritamdeka.com/about.html#news"/>
     <updated>2025-01-01T00:00:00Z</updated>
@@ -286,7 +304,7 @@
     <author><name>Dr. Pritam Deka</name></author>
   </entry>
   <entry>
-    <id>urn:pritamdeka:news:5:2024-12</id>
+    <id>urn:pritamdeka:news:7:2024-12</id>
     <title>PhD Completed</title>
     <link href="https://pritamdeka.com/about.html#news"/>
     <updated>2024-12-01T00:00:00Z</updated>
@@ -295,7 +313,7 @@
     <author><name>Dr. Pritam Deka</name></author>
   </entry>
   <entry>
-    <id>urn:pritamdeka:news:4:2024-05</id>
+    <id>urn:pritamdeka:news:6:2024-05</id>
     <title>Started as Research Fellow at QUB</title>
     <link href="https://pritamdeka.com/about.html#news"/>
     <updated>2024-05-01T00:00:00Z</updated>
