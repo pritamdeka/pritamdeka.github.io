@@ -242,7 +242,7 @@ def page_html(entry, body, newer, older):
     </div>
   </footer>
 
-  <script src="/dynamic.js?v=30"></script>
+  <script src="/dynamic.js?v=31"></script>
 </body>
 </html>
 """

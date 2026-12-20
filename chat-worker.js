@@ -72,7 +72,7 @@ About Dr. Pritam Deka:
 - 2026: papers at ACM SAC 2026 and IEEE Access on process diagram extraction with VLMs
 - 2025: Flowchart2Mermaid arXiv preprint
 - 60+ models and 25+ datasets on HuggingFace
-- Live apps: Spasht Health (spashthealth.com), Flowchart-to-Mermaid (Vercel), BelfastBuild AI (Vercel), Biomedical Fact-Checker (HF Spaces)
+- Live apps: Spasht Health (spashthealth.com), Flowchart-to-Mermaid (Vercel), BelfastBuild AI (Vercel), Krevoh (krevoh.com, mood-based cafe and rooftop discovery for Guwahati, with an Android app developed for it), Biomedical Fact-Checker (HF Spaces)
 - Reviewer for ICML 2026, NeurIPS 2026, ACM SAC 2024, ICON 2021/2023, GPTMB 2024
 - Education: PhD (QUB), MTech IT (Tezpur University), BE CSE (Gauhati University)
 - Google Scholar ID: b0jYTAUAAAAJ

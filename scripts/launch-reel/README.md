@@ -14,5 +14,5 @@ Screenshots live in `assets/shots/`. Not used by the site at runtime.
 
 Music: `music.py` synthesises an original soft ambient bed (no licensing). Mix it in quietly:
 
-    python music.py bed.wav 35.8
+    python music.py bed.wav 42.6
     ffmpeg -i silent.mp4 -i bed.wav -filter_complex "[1:a]loudnorm=I=-27:TP=-4:LRA=6[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 128k -shortest -movflags +faststart ../../assets/launch-reel.mp4

@@ -182,6 +182,7 @@ const searchData = [
   { title: 'University of Southampton', type: 'Experience', section: 'experience' },
   { title: 'PhD', type: 'Education', section: 'about' },
   { title: 'Spasht Health', type: 'Project', section: 'projects' },
+  { title: 'Krevoh (web + Android app)', type: 'Project', section: 'projects' },
   { title: 'Khyontek AI', type: 'Experience', section: 'experience' },
   { title: 'Publications', type: 'Navigation', href: '/papers' },
   { title: 'Activities', type: 'Navigation', href: '/activities' },
